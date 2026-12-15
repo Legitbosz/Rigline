@@ -692,4 +692,377 @@
             <rect x="886" y="106" width="102" height="176" rx="8" fill="#141518"/>
             <rect x="904" y="136" width="66" height="10" rx="2" fill="#C8F000"/>
             <rect x="904" y="154" width="66" height="10" rx="2" fill="#C8F000"/>
-            <rect x="904" y="172" width="66
+            <rect x="904" y="172" width="66" height="10" rx="2" fill="#C8F000"/>
+            <rect x="904" y="190" width="66" height="10" rx="2" fill="#C8F000"/>
+            <rect x="904" y="208" width="66" height="10" rx="2" fill="#C8F000"/>
+            <rect x="904" y="226" width="66" height="10" rx="2" fill="#C8F000"/>
+            <rect x="904" y="244" width="66" height="10" rx="2" fill="#C8F000"/>
+          </g>
+        </svg>
+      </div>
+      <div class="rack-caption font-mono-tech">
+        <span>CLICK ANY DOCKED MODULE TO INSPECT</span>
+        <span>•</span>
+        <span>FIG 01. MASTER CHASSIS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Dynamic Variant Switcher -->
+  <section id="modules" class="switcher-section">
+    <div>
+      <div class="segmented-tabs" role="tablist">
+        <button class="tab-btn font-mono-tech active" data-variant="vector" onclick="selectVariant('vector')">01 / VECTOR</button>
+        <button class="tab-btn font-mono-tech" data-variant="cel3d" onclick="selectVariant('cel3d')">02 / CEL-3D</button>
+        <button class="tab-btn font-mono-tech" data-variant="mix14" onclick="selectVariant('mix14')">03 / MIX-14</button>
+      </div>
+
+      <div class="variant-eyebrow font-mono-tech">
+        <span class="status-dot"></span>
+        <span id="variantTag">MODULE 01 // 2D PUPPET &amp; MOTION RIGGING</span>
+      </div>
+
+      <h2 id="variantTitle" class="variant-title font-display">Frame-locked 2D rigging without keyframes.</h2>
+      <p id="variantDesc" class="variant-desc">
+        Converts structured script beats into deterministic 2D puppet rigs, character poses, and camera moves with strict visual continuity across every chapter.
+      </p>
+
+      <div class="spec-table font-mono-tech" id="variantSpecs">
+        <div class="spec-row"><span>OUTPUT FORMAT</span><span>24FPS / 4K ALPHA PNG &amp; MP4</span></div>
+        <div class="spec-row"><span>CONTINUITY LOCK</span><span>SEED + PROPORTION CONSTRAINT</span></div>
+        <div class="spec-row"><span>CHASSIS FINISH</span><span>BEAD-BLASTED WARM GRAY</span></div>
+      </div>
+
+      <button class="cta-pill font-mono-tech" onclick="openModal()">DEPLOY THIS MODULE →</button>
+    </div>
+
+    <div class="stage-card" id="stageCard">
+      <div class="stage-viewport">
+        <div id="variantVisual" class="variant-visual"></div>
+      </div>
+      <div class="qa-bar font-mono-tech">
+        <div class="swatch-group">
+          <span>HALO CHECK:</span>
+          <button class="swatch-btn" style="background:#E7E5DF" title="Light Surface" onclick="setStageBg('#E7E5DF')"></button>
+          <button class="swatch-btn" style="background:#111214" title="Dark Surface" onclick="setStageBg('#111214')"></button>
+          <button class="swatch-btn" style="background:#FF4D00" title="Saturated Accent" onclick="setStageBg('#FF4D00')"></button>
+        </div>
+        <label class="upload-label">
+          DROP PNG CUTOUT
+          <input type="file" accept="image/png,image/webp" style="display:none" onchange="handleCustomCutout(event)" />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Editorial Bento Grid -->
+  <section id="specs" class="bento-section">
+    <span class="section-label font-mono-tech">02 // SYSTEM ARCHITECTURE &amp; DETERMINISTIC PROOF</span>
+
+    <div class="bento-grid">
+      <div class="bento-card col-8">
+        <span class="bento-arrow">↗</span>
+        <h3 class="bento-title font-display">Zero-Touch Node Chaining</h3>
+        <p class="bento-copy">
+          Script parsing, voice synthesis, framing probes, and final FFmpeg assembly execute sequentially from one Python entrypoint.
+        </p>
+
+        <svg viewBox="0 0 720 150" width="100%" style="margin-top:20px; border-radius:6px; background:#DCD9D0;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="40" y="18" width="640" height="44" rx="6" fill="#23252A"/>
+          <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#F3F2EE" text-anchor="middle">
+            <circle cx="160" cy="40" r="12" fill="#BFC2C7"/><circle cx="160" cy="40" r="6" fill="#111214"/>
+            <text x="160" y="14" fill="#141413" font-weight="600">SCRIPT</text>
+            <circle cx="360" cy="40" r="12" fill="#BFC2C7"/><circle cx="360" cy="40" r="6" fill="#111214"/>
+            <text x="360" y="14" fill="#141413" font-weight="600">RENDER</text>
+            <circle cx="560" cy="40" r="12" fill="#BFC2C7"/><circle cx="560" cy="40" r="6" fill="#111214"/>
+            <text x="560" y="14" fill="#141413" font-weight="600">EXPORT</text>
+          </g>
+          <path d="M160,40 L160,150" stroke="#141413" stroke-width="10"/>
+          <path d="M360,40 L360,150" stroke="#141413" stroke-width="10"/>
+          <path d="M560,40 L560,150" stroke="#141413" stroke-width="10"/>
+        </svg>
+
+        <div class="terminal-strip font-mono-tech">
+          <span id="liveLog">words.json → framing_probe → render_pass → OK (0.04s)</span>
+          <span style="color:#C8F000;">● VERIFIED</span>
+        </div>
+      </div>
+
+      <div class="bento-card col-4">
+        <span class="bento-arrow">↗</span>
+        <span class="font-mono-tech" style="font-size:10px; color:var(--ink-secondary);">BROADCAST LOUDNESS</span>
+        <div class="lufs-big font-display">-14.0 LUFS</div>
+        <p class="bento-copy">
+          Two-pass EBU R128 loudness normalization with <strong>-1.0 dBTP</strong> true-peak ceiling baked into every render.
+        </p>
+        <div class="vu-meter" id="vuMeter"></div>
+      </div>
+
+      <div id="workflow" class="bento-card col-12">
+        <span class="bento-arrow">↗</span>
+        <h3 class="bento-title font-display">Sub-Frame Word Timing Inspector</h3>
+        <p class="bento-copy">Click any spoken word cue below to inspect the exact frame-accurate JSON timestamp driving camera cuts and b-roll triggers.</p>
+
+        <div class="timing-split">
+          <div class="timing-pane">
+            <span class="font-mono-tech" style="font-size:10px; color:var(--ink-secondary);">01 // RAW NARRATION SCRIPT</span>
+            <div class="cue-chips" id="cueChips"></div>
+          </div>
+          <div class="timing-pane" style="background:#141413; color:#F3F2EE;">
+            <span class="font-mono-tech" style="font-size:10px; color:#8C9099;">02 // LOCKED WORDS.JSON PAYLOAD</span>
+            <pre id="jsonPreview" class="font-mono-tech" style="margin-top:12px; font-size:11px; line-height:1.6; text-transform:none; letter-spacing:0.02em; color:#C8F000;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Macro Proof Section -->
+  <section class="macro-section">
+    <div class="macro-grid">
+      <div class="macro-plate" id="macro1">
+        <div class="macro-inner">
+          <svg viewBox="0 0 500 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="500" height="500" fill="#141619"/>
+            <polygon points="0,0 500,0 500,420 80,500 0,500" fill="#1D2025"/>
+            <line x1="80" y1="500" x2="500" y2="420" stroke="#454A54" stroke-width="3"/>
+            <circle cx="280" cy="230" r="145" fill="#111214" stroke="#2D3139" stroke-width="4"/>
+            <circle cx="280" cy="230" r="124" fill="#FF4D00" stroke="#FF854D" stroke-width="3"/>
+            <line x1="280" y1="118" x2="280" y2="162" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+            <text x="92" y="136" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="600" fill="#F3F2EE" letter-spacing="3">24FPS // LOCK</text>
+          </svg>
+        </div>
+        <div class="macro-caption font-mono-tech">FIG 02. DIAMOND-CUT CHAMFER &amp; KNURLED ENCODER (85MM MACRO)</div>
+      </div>
+
+      <div class="macro-plate" id="macro2">
+        <div class="macro-inner">
+          <svg viewBox="0 0 500 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="500" height="500" fill="#181A1E"/>
+            <rect x="44" y="44" width="412" height="412" rx="18" fill="#0B0C0E" stroke="#343842" stroke-width="4"/>
+            <text x="76" y="102" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="600" fill="#C8F000" letter-spacing="2">-14.0 LUFS // LOCKED</text>
+            <polyline points="76,250 116,250 134,185 154,315 174,155 194,335 214,205 234,285 254,170 274,310 294,225 314,265 334,195 354,295 374,250 424,250"
+                      fill="none" stroke="#F3F2EE" stroke-width="3.5" stroke-linejoin="round"/>
+            <line x1="76" y1="250" x2="424" y2="250" stroke="#2952FF" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <text x="76" y="416" font-family="IBM Plex Mono, monospace" font-size="13" fill="#7D828C" letter-spacing="2">TRUE PEAK: -1.0 dBTP // PASS</text>
+            <polygon points="44,44 260,44 120,456 44,456" fill="#FFFFFF" opacity="0.035"/>
+          </svg>
+        </div>
+        <div class="macro-caption font-mono-tech">FIG 03. RECESSED SMOKY ACRYLIC OLED READOUT</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Manifesto Closer -->
+  <footer class="manifesto-section">
+    <p class="manifesto-quote font-serif-editorial">
+      Automated video pipelines should feel like <em>calibrated studio instruments</em>—not slot machines churning out disposable noise.
+    </p>
+    <button class="cta-large font-mono-tech" onclick="openModal()">DOWNLOAD RIGLINE // 01 — $49</button>
+
+    <div class="footer-bar font-mono-tech">
+      <span>RIGLINE // 01 — DETERMINISTIC MEDIA ENGINE</span>
+      <span>REV 1.04 // LAGOS — GLOBAL</span>
+    </div>
+  </footer>
+
+  <!-- Checkout / Spec Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <span class="font-mono-tech" style="font-size:11px; font-weight:600;">RIGLINE // 01 FULL LICENSE</span>
+        <button onclick="closeModal()" style="border:none; background:none; cursor:pointer; font-size:16px;">✕</button>
+      </div>
+      <h3 class="font-display" style="font-size:28px; font-weight:600; margin-bottom:10px;">Complete Python + Blender Pipeline</h3>
+      <p style="font-size:14px; color:var(--ink-secondary); line-height:1.5; margin-bottom:20px;">
+        Includes all three modules (01 / VECTOR, 02 / CEL-3D, 03 / MIX-14), automated words.json timing engine, and -14 LUFS FFmpeg mastering script.
+      </p>
+      <button class="cta-large font-mono-tech" style="width:100%;" onclick="closeModal()">PROCEED TO CHECKOUT — $49</button>
+    </div>
+  </div>
+
+  <script>
+    const VARIANTS = {
+      vector: {
+        accent: '#FF4D00',
+        accentInk: '#FFFFFF',
+        assetFile: 'assets/a2-vector.png',
+        tag: 'MODULE 01 // 2D PUPPET & MOTION RIGGING',
+        title: 'Frame-locked 2D rigging without keyframes.',
+        desc: 'Converts structured script beats into deterministic 2D puppet rigs, character poses, and camera moves with strict visual continuity across every chapter.',
+        specs: [
+          ['OUTPUT FORMAT', '24FPS / 4K ALPHA PNG & MP4'],
+          ['CONTINUITY LOCK', 'SEED + PROPORTION CONSTRAINT'],
+          ['CHASSIS FINISH', 'BEAD-BLASTED WARM GRAY']
+        ],
+        svg: `
+          <svg viewBox="0 0 640 480" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="40" width="520" height="400" rx="20" fill="#ECEAE3" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="96" y="88" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#141413" letter-spacing="2">01 / VECTOR</text>
+            <circle cx="536" cy="83" r="6" fill="#FF4D00"/>
+            <circle cx="320" cy="222" r="88" fill="#D5D2C8"/>
+            <circle cx="320" cy="216" r="78" fill="#FF4D00" stroke="#FF824D" stroke-width="3"/>
+            <line x1="320" y1="150" x2="320" y2="182" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+            <rect x="120" y="344" width="112" height="56" rx="8" fill="#1C1D20"/>
+            <rect x="264" y="344" width="112" height="56" rx="8" fill="#1C1D20"/>
+            <rect x="408" y="344" width="112" height="56" rx="8" fill="#1C1D20"/>
+          </svg>`
+      },
+      cel3d: {
+        accent: '#2952FF',
+        accentInk: '#FFFFFF',
+        assetFile: 'assets/a3-cel3d.png',
+        tag: 'MODULE 02 // AUTOMATED 3D CEL-SHADED RENDERING',
+        title: 'Headless Blender FK scenes on autopilot.',
+        desc: 'Builds 3D cel-shaded environments, runs automated camera framing probes, and renders clean shadow passes directly from your narration JSON.',
+        specs: [
+          ['RENDER ENGINE', 'BLENDER EEVEE CEL-SHADER'],
+          ['CAMERA PROBE', 'AUTOMATED FK FRAMING CHECK'],
+          ['CHASSIS FINISH', 'ANODIZED DARK GRAPHITE']
+        ],
+        svg: `
+          <svg viewBox="0 0 640 480" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="40" width="520" height="400" rx="20" fill="#1D2025" stroke="#3A3E47" stroke-width="2"/>
+            <text x="96" y="88" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#F3F2EE" letter-spacing="2">02 / CEL-3D</text>
+            <rect x="484" y="78" width="56" height="8" rx="4" fill="#2952FF"/>
+            <rect x="96" y="122" width="448" height="224" rx="12" fill="#0B0C0E" stroke="#2D3139" stroke-width="2.5"/>
+            <polygon points="320,152 396,196 396,276 320,320 244,276 244,196" fill="none" stroke="#F3F2EE" stroke-width="2"/>
+            <polyline points="244,196 320,240 396,196" fill="none" stroke="#2952FF" stroke-width="2"/>
+            <line x1="320" y1="240" x2="320" y2="320" stroke="#2952FF" stroke-width="2"/>
+            <rect x="96" y="368" width="448" height="36" rx="6" fill="#121316"/>
+            <text x="116" y="391" font-family="IBM Plex Mono, monospace" font-size="12" fill="#8C9099">FK PROBE: SUBJECT CENTERED // 0 CLIPPING</text>
+          </svg>`
+      },
+      mix14: {
+        accent: '#C8F000',
+        accentInk: '#111214',
+        assetFile: 'assets/a4-mix14.png',
+        tag: 'MODULE 03 // VOICE TIMING & -14 LUFS MASTERING',
+        title: 'Broadcast-ready voiceover and loudness lock.',
+        desc: 'Synthesizes crisp narration, extracts exact word-level timestamps, and masters final audio to -14.0 LUFS with zero manual DAW tweaking.',
+        specs: [
+          ['LOUDNESS TARGET', '-14.0 LUFS / -1.0 dBTP'],
+          ['TIMING OUTPUT', 'WORD-LEVEL WORDS.JSON'],
+          ['CHASSIS FINISH', 'RAW BRUSHED ALUMINUM']
+        ],
+        svg: `
+          <svg viewBox="0 0 640 480" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect x="60" y="40" width="520" height="400" rx="20" fill="#D5D7DC" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="96" y="88" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#141413" letter-spacing="2">03 / MIX-14</text>
+            <text x="454" y="88" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#3B3E45">-14 LUFS</text>
+            <rect x="148" y="132" width="18" height="256" rx="9" fill="#18191C"/>
+            <rect x="128" y="192" width="58" height="34" rx="5" fill="#23252A" stroke="#5B606B"/>
+            <rect x="248" y="132" width="18" height="256" rx="9" fill="#18191C"/>
+            <rect x="228" y="242" width="58" height="34" rx="5" fill="#23252A" stroke="#5B606B"/>
+            <rect x="356" y="132" width="176" height="256" rx="12" fill="#141518"/>
+            <rect x="382" y="168" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="194" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="220" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="246" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="272" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="298" width="124" height="16" rx="3" fill="#C8F000"/>
+            <rect x="382" y="324" width="124" height="16" rx="3" fill="#C8F000"/>
+          </svg>`
+      }
+    };
+
+    let customCutoutUrl = null;
+
+    function selectVariant(key) {
+      const v = VARIANTS[key];
+      if (!v) return;
+
+      document.documentElement.style.setProperty('--accent', v.accent);
+      document.documentElement.style.setProperty('--accent-ink', v.accentInk);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.variant === key);
+      });
+
+      const visual = document.getElementById('variantVisual');
+      visual.classList.add('switching');
+
+      setTimeout(() => {
+        document.getElementById('variantTag').textContent = v.tag;
+        document.getElementById('variantTitle').textContent = v.title;
+        document.getElementById('variantDesc').textContent = v.desc;
+        document.getElementById('variantSpecs').innerHTML = v.specs
+          .map(([k, val]) => `<div class="spec-row"><span>${k}</span><span>${val}</span></div>`)
+          .join('');
+
+        if (customCutoutUrl) {
+          visual.innerHTML = `<img src="${customCutoutUrl}" alt="Custom Cutout" style="width:100%; display:block;" />`;
+        } else {
+          visual.innerHTML = `<img src="${v.assetFile}" alt="${key}" style="width:100%; display:none;" onload="this.style.display='block'; this.nextElementSibling.style.display='none';" /><div>${v.svg}</div>`;
+        }
+        visual.classList.remove('switching');
+      }, 150);
+    }
+
+    function setStageBg(color) {
+      const card = document.getElementById('stageCard');
+      card.style.background = color;
+      card.style.borderColor = color === '#111214' ? '#2A2D33' : '#D6D3CB';
+    }
+
+    function handleCustomCutout(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      customCutoutUrl = URL.createObjectURL(file);
+      document.getElementById('variantVisual').innerHTML = `<img src="${customCutoutUrl}" alt="Uploaded Cutout" style="width:100%; display:block;" />`;
+    }
+
+    const vu = document.getElementById('vuMeter');
+    for (let i = 0; i < 16; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'vu-bar' + (i < 13 ? ' lit' : '');
+      vu.appendChild(bar);
+    }
+
+    const CUES = [
+      { word: 'Every', start: 0.00, end: 0.28, frame: 0, action: 'ESTABLISH_WIDE_SHOT' },
+      { word: 'single', start: 0.28, end: 0.62, frame: 7, action: 'HOLD_CAMERA' },
+      { word: 'frame', start: 0.62, end: 0.96, frame: 15, action: 'CUT_TO_MACRO_01' },
+      { word: 'locks', start: 0.96, end: 1.34, frame: 23, action: 'TRIGGER_KEYFRAME_RIG' },
+      { word: 'to', start: 1.34, end: 1.48, frame: 32, action: 'HOLD_CAMERA' },
+      { word: 'the', start: 1.48, end: 1.60, frame: 36, action: 'HOLD_CAMERA' },
+      { word: 'narration.', start: 1.60, end: 2.18, frame: 39, action: 'MASTER_LUFS_LOCK' }
+    ];
+
+    const chipsWrap = document.getElementById('cueChips');
+    function selectCue(idx) {
+      document.querySelectorAll('.cue-chip').forEach((el, i) => el.classList.toggle('active', i === idx));
+      document.getElementById('jsonPreview').textContent = JSON.stringify(CUES[idx], null, 2);
+    }
+
+    CUES.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'cue-chip font-mono-tech';
+      btn.textContent = c.word;
+      btn.onclick = () => selectCue(idx);
+      chipsWrap.appendChild(btn);
+    });
+    selectCue(3);
+
+    window.addEventListener('scroll', () => {
+      const progress = Math.min(window.scrollY / (window.innerHeight * 0.6), 1);
+      const scale = 1 + progress * 0.04;
+      const translateY = -progress * 24;
+      document.getElementById('heroRackWrap').style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+    }, { passive: true });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('in-view');
+      });
+    }, { threshold: 0.25 });
+
+    document.querySelectorAll('.macro-plate').forEach(el => observer.observe(el));
+
+    function openModal() { document.getElementById('modalBackdrop').classList.add('open'); }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    selectVariant('vector');
+  </script>
+</body>
+</html>
