@@ -636,8 +636,7 @@
     <div class="hero-stage">
       <div class="hero-rack-wrap" id="heroRackWrap">
         <img id="heroRackImg" src="assets/a1-hero-rack.png" alt="RIGLINE 01 Hero Master Rack"
-             style="width:100%; display:none;"
-             onload="this.style.display='block'; document.getElementById('heroRackSvg').style.display='none';" />
+             style="width:100%; display:none; border-radius:12px;" />
 
         <svg id="heroRackSvg" viewBox="0 0 1060 360" width="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -968,6 +967,19 @@
 
     let customCutoutUrl = null;
 
+    function hydrateImageWithFallback(imgEl, fallbackEl) {
+      if (!imgEl || !fallbackEl) return;
+      const showImg = () => {
+        imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+      };
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        showImg();
+      } else {
+        imgEl.addEventListener('load', showImg, { once: true });
+      }
+    }
+
     function selectVariant(key) {
       const v = VARIANTS[key];
       if (!v) return;
@@ -991,9 +1003,16 @@
           .join('');
 
         if (customCutoutUrl) {
-          visual.innerHTML = `<img src="${customCutoutUrl}" alt="Custom Cutout" style="width:100%; display:block;" />`;
+          visual.innerHTML = `<img src="${customCutoutUrl}" alt="Custom Cutout" style="width:100%; display:block; border-radius:8px;" />`;
         } else {
-          visual.innerHTML = `<img src="${v.assetFile}" alt="${key}" style="width:100%; display:none;" onload="this.style.display='block'; this.nextElementSibling.style.display='none';" /><div>${v.svg}</div>`;
+          visual.innerHTML = `
+            <img id="activeVariantImg" src="${v.assetFile}" alt="${key}" style="width:100%; display:none; border-radius:8px;" />
+            <div id="activeVariantSvg">${v.svg}</div>
+          `;
+          hydrateImageWithFallback(
+            document.getElementById('activeVariantImg'),
+            document.getElementById('activeVariantSvg')
+          );
         }
         visual.classList.remove('switching');
       }, 150);
@@ -1009,7 +1028,7 @@
       const file = event.target.files[0];
       if (!file) return;
       customCutoutUrl = URL.createObjectURL(file);
-      document.getElementById('variantVisual').innerHTML = `<img src="${customCutoutUrl}" alt="Uploaded Cutout" style="width:100%; display:block;" />`;
+      document.getElementById('variantVisual').innerHTML = `<img src="${customCutoutUrl}" alt="Uploaded Cutout" style="width:100%; display:block; border-radius:8px;" />`;
     }
 
     const vu = document.getElementById('vuMeter');
@@ -1062,6 +1081,10 @@
     function openModal() { document.getElementById('modalBackdrop').classList.add('open'); }
     function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
 
+    hydrateImageWithFallback(
+      document.getElementById('heroRackImg'),
+      document.getElementById('heroRackSvg')
+    );
     selectVariant('vector');
   </script>
 </body>
