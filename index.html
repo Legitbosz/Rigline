@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIGLINE // 01 — Automated Video Pipeline</title>
+
+  <!-- Google Fonts: Inter Tight (Display), Newsreader (Editorial Serif), IBM Plex Mono (Technical Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F3F2EE',
+            concrete: '#E7E5DF',
+            hairlineLight: '#D6D3CB',
+            graphite: '#111214',
+            slateDark: '#1B1D21',
+            hairlineDark: '#2A2D33',
+            inkPrimary: '#141413',
+            inkSecondary: '#6B6D70',
+          },
+          fontFamily: {
+            display: ['"Inter Tight"', 'sans-serif'],
+            serif: ['"Newsreader"', 'serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       RIGLINE // 01 — DESIGN TOKENS & SYSTEM VARIABLES
+       ========================================================================== */
+    :root {
+      --canvas-light: #F3F2EE;
+      --surface-light: #E7E5DF;
+      --border-light: #D6D3CB;
+      --canvas-dark: #111214;
+      --surface-dark: #1B1D21;
+      --border-dark: #2A2D33;
+      --ink-primary: #141413;
+      --ink-secondary: #6B6D70;
+
+      /* Dynamic Variant Accents (Default: 01 / VECTOR) */
+      --accent: #FF4D00;
+      --accent-ink: #FFFFFF;
+
+      --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: var(--canvas-light);
+      color: var(--ink-primary);
+      font-family: 'Inter Tight', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Typography Utility Locks */
+    .type-display {
+      font-family: 'Inter Tight', sans-serif;
+      letter-spacing: -0.03em;
+      line-height: 0.98;
+    }
+
+    .type-mono {
+      font-family: 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .type-serif {
+      font-family: 'Newsreader', serif;
+      line-height: 1.35;
+    }
+
+    /* Accent-Driven Transitions (300ms Swiss Ease) */
+    .accent-bg {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      transition: background-color 300ms var(--ease-swiss), color 300ms var(--ease-swiss), opacity 150ms ease;
+    }
+
+    .accent-dot {
+      background-color: var(--accent);
+      transition: background-color 300ms var(--ease-swiss);
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 300ms var(--ease-swiss);
+    }
+
+    /* Architectural Dot Grid (24px spacing, #141413 at 8% opacity) */
+    .dot-grid {
+      background-image: radial-gradient(rgba(20, 20, 19, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Studio Hardware Grounding Shadow */
+    .hardware-shadow {
+      filter: drop-shadow(0 28px 36px rgba(17, 18, 20, 0.16));
+    }
+
+    /* Bento Card Hover Micro-Interaction (Zero bounce/scale) */
+    .bento-card {
+      background-color: var(--surface-light);
+      border: 1px solid var(--border-light);
+      transition: border-color 150ms ease-out;
+    }
+
+    .bento-card:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .bento-arrow {
+      display: inline-block;
+      transition: transform 150ms ease-out;
+    }
+
+    .bento-card:hover .bento-arrow {
+      transform: translate(2px, -2px);
+    }
+
+    /* Variant Stage Crossfade (Opacity + Transform only) */
+    .stage-item {
+      transition: opacity 280ms var(--ease-swiss), transform 280ms var(--ease-swiss);
+      will-change: opacity, transform;
+    }
+
+    .stage-item.is-hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .stage-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Macro Plate Slow-Settle Zoom (1.06 -> 1.0) */
+    .macro-plate-inner {
+      transform: scale(1.06);
+      transition: transform 1100ms var(--ease-swiss);
+      will-change: transform;
+    }
+
+    .macro-plate.in-view .macro-plate-inner {
+      transform: scale(1);
+    }
+
+    /* Interactive Hero Module Hover Highlight */
+    .hero-module-hit {
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+
+    .hero-module-hit:hover {
+      opacity: 0.94;
+    }
+
+    /* Subtle Waveform Animation for A6 Acrylic OLED */
+    @keyframes oledPulse {
+      0%, 100% { transform: scaleY(0.85); }
+      50% { transform: scaleY(1.12); }
+    }
+
+    .oled-bar {
+      transform-origin: center;
+      animation: oledPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111214;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2D33;
+    }
+  </style>
+</head>
+<body class="bg-paper text-inkPrimary selection:bg-inkPrimary selection:text-paper">
+
+  <!-- ========================================================================
+       1. FIXED NAVIGATION BAR (56px height)
+       ======================================================================== -->
+  <header
+    class="fixed top-0 left-0 right-0 z-50 h-[56px] flex items-center"
+    style="background-color: rgba(243, 242, 238, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(20, 20, 19, 0.08);"
+  >
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between">
+      <!-- Brand Wordmark -->
+      <a href="#hero" class="type-mono text-[12px] font-medium text-inkPrimary flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full accent-dot inline-block"></span>
+        <span>RIGLINE // 01</span>
+      </a>
+
+      <!-- Center Anchor Links -->
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#modules" class="type-mono text-[11px] text-inkSecondary hover:text-inkPrimary transition-colors">MODULES</a>
+        <a href="#specs" class="type-mono text-[11px] text-inkSecondary hover:text-inkPrimary transition-colors">SPECS</a>
+        <a href="#workflow" class="type-mono text-[11px] text-inkSecondary hover:text-inkPrimary transition-colors">WORKFLOW</a>
+      </nav>
+
+      <!-- Right Pill CTA -->
+      <button
+        type="button"
+        data-open-modal
+        class="accent-bg type-mono text-[11px] font-medium px-4 py-2 rounded-full cursor-pointer hover:opacity-90 active:opacity-80"
+      >
+        GET PIPELINE — $49
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         2. FULL-BLEED INTERACTIVE HERO (100vh, #F3F2EE + Dot Grid)
+         ====================================================================== -->
+    <section
+      id="hero"
+      class="relative min-h-screen pt-[56px] bg-paper dot-grid flex flex-col justify-between overflow-hidden border-b border-hairlineLight"
+    >
+      <!-- Top 35%: Display Headline + Right Mono Spec Block -->
+      <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 pt-10 sm:pt-12 lg:pt-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div class="lg:col-span-8">
+            <p class="type-mono text-[11px] text-inkSecondary mb-4">
+              AUTOMATED VIDEO &amp; MEDIA PIPELINE // REV 1.04
+            </p>
+            <h1 class="type-display font-semibold text-[44px] sm:text-[64px] lg:text-[84px] text-inkPrimary">
+              Studio-grade video.<br />Zero timeline.
+            </h1>
+          </div>
+
+          <div class="lg:col-span-4 lg:text-right flex flex-col lg:items-end justify-end gap-3 pb-1">
+            <div class="inline-flex items-center gap-2.5 px-3 py-1.5 bg-concrete border border-hairlineLight rounded-sm">
+              <span class="w-2 h-2 rounded-full accent-dot"></span>
+              <span class="type-mono text-[11px] text-inkPrimary">PYTHON 3.13 / BLENDER FK / -14 LUFS</span>
+            </div>
+            <a
+              href="#modules"
+              class="type-mono text-[11px] text-inkSecondary hover:text-inkPrimary transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>EXPLORE MODULES</span>
+              <span>↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 65%: Centered Hero Master Rack (A1) -->
+      <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 pb-10 sm:pb-12 pt-6 flex-1 flex flex-col items-center justify-center">
+        <div
+          id="hero-rack-wrapper"
+          class="w-full max-w-[1040px] will-change-transform"
+          style="transform: translate3d(0, 0, 0) scale(1);"
+        >
+          <!-- Bespoke Isometric SVG Hardware Chassis: 3 Interlocking Anodized Modules -->
+          <svg
+            viewBox="0 0 1120 460"
+            class="w-full h-auto hardware-shadow select-none"
+            role="img"
+            aria-label="RIGLINE 01 Hero Master Rack containing modules 01 VECTOR, 02 CEL-3D, and 03 MIX-14"
+          >
+            <defs>
+              <!-- Bead-blasted warm off-white aluminum -->
+              <linearGradient id="mat-offwhite-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F6F5F1" />
+                <stop offset="100%" stop-color="#E5E3DC" />
+              </linearGradient>
+              <linearGradient id="mat-offwhite-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#DBD9D1" />
+                <stop offset="100%" stop-color="#C8C5BC" />
+              </linearGradient>
+              <linearGradient id="mat-offwhite-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#C2BFB6" />
+                <stop offset="100%" stop-color="#AEABA1" />
+              </linearGradient>
+
+              <!-- Anodized graphite aluminum -->
+              <linearGradient id="mat-graphite-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#282B30" />
+                <stop offset="100%" stop-color="#191B1F" />
+              </linearGradient>
+              <linearGradient id="mat-graphite-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#15171A" />
+                <stop offset="100%" stop-color="#0D0E10" />
+              </linearGradient>
+              <linearGradient id="mat-graphite-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1E2024" />
+                <stop offset="100%" stop-color="#111214" />
+              </linearGradient>
+
+              <!-- Brushed silver aluminum -->
+              <linearGradient id="mat-silver-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E2E4E6" />
+                <stop offset="50%" stop-color="#D1D4D8" />
+                <stop offset="100%" stop-color="#BFC3C8" />
+              </linearGradient>
+              <linearGradient id="mat-silver-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#B3B7BC" />
+                <stop offset="100%" stop-color="#9BA0A6" />
+              </linearGradient>
+              <linearGradient id="mat-silver-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#969B9F" />
+                <stop offset="100%" stop-color="#7E8388" />
+              </linearGradient>
+
+              <!-- Precision milled frame rail -->
+              <linearGradient id="mat-frame" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#222428" />
+                <stop offset="50%" stop-color="#17181B" />
+                <stop offset="100%" stop-color="#26282C" />
+              </linearGradient>
+
+              <!-- International Orange knurled dial -->
+              <linearGradient id="dial-orange" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF6624" />
+                <stop offset="100%" stop-color="#D93F00" />
+              </linearGradient>
+            </defs>
+
+            <!-- Outer Precision Milled Chassis Dock Frame -->
+            <polygon points="88,186 240,94 1032,94 1032,108 880,200 88,200" fill="#1C1E22" opacity="0.25" />
+            <polygon points="62,216 232,110 1054,110 884,216" fill="url(#mat-frame)" stroke="#33363C" stroke-width="1" />
+            <polygon points="62,216 884,216 884,254 62,254" fill="#141518" />
+            <polygon points="884,216 1054,110 1054,148 884,254" fill="#0B0C0E" />
+
+            <!-- ============================================================
+                 DOCKED MODULE 01: VECTOR (Left — Warm Off-White + Orange Dial)
+                 ============================================================ -->
+            <g class="hero-module-hit" data-jump-variant="vector">
+              <!-- Top Face -->
+              <polygon points="80,206 238,118 492,118 334,206" fill="url(#mat-offwhite-top)" stroke="#FFFFFF" stroke-width="1" />
+              <!-- Front Face -->
+              <polygon points="80,206 334,206 334,242 80,242" fill="url(#mat-offwhite-front)" stroke="#C5C2B8" stroke-width="0.75" />
+              <!-- Right Divider Bevel -->
+              <polygon points="334,206 492,118 492,154 334,242" fill="url(#mat-offwhite-side)" />
+
+              <!-- Laser-Etched Label -->
+              <text x="150" y="192" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#6B6D70" letter-spacing="1.2">01 / VECTOR</text>
+
+              <!-- 3 Tactile Matte Black Mechanical Keys -->
+              <g transform="translate(132, 160)">
+                <polygon points="0,12 18,2 44,2 26,12" fill="#232529" stroke="#36393F" stroke-width="0.6" />
+                <polygon points="0,12 26,12 26,18 0,18" fill="#141518" />
+                <polygon points="26,12 44,2 44,8 26,18" fill="#0D0E10" />
+              </g>
+              <g transform="translate(174, 160)">
+                <polygon points="0,12 18,2 44,2 26,12" fill="#232529" stroke="#36393F" stroke-width="0.6" />
+                <polygon points="0,12 26,12 26,18 0,18" fill="#141518" />
+                <polygon points="26,12 44,2 44,8 26,18" fill="#0D0E10" />
+              </g>
+              <g transform="translate(216, 160)">
+                <polygon points="0,12 18,2 44,2 26,12" fill="#232529" stroke="#36393F" stroke-width="0.6" />
+                <polygon points="0,12 26,12 26,18 0,18" fill="#141518" />
+                <polygon points="26,12 44,2 44,8 26,18" fill="#0D0E10" />
+              </g>
+
+              <!-- International Orange Knurled Rotary Dial -->
+              <ellipse cx="352" cy="158" rx="34" ry="19" fill="#B53400" />
+              <path d="M318,144 L318,158 A34,19 0 0,0 386,158 L386,144 Z" fill="#CC3B00" />
+              <ellipse cx="352" cy="144" rx="34" ry="19" fill="url(#dial-orange)" stroke="#FF7A42" stroke-width="0.8" />
+              <!-- Dial Position Indicator Notch -->
+              <line x1="352" y1="144" x2="372" y2="134" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Front USB-C / Sync Micro Port -->
+              <rect x="104" y="220" width="18" height="6" rx="3" fill="#2A2C30" />
+              <circle cx="136" cy="223" r="2.5" fill="#FF4D00" />
+            </g>
+
+            <!-- ============================================================
+                 DOCKED MODULE 02: CEL-3D (Center — Graphite + Smoky OLED)
+                 ============================================================ -->
+            <g class="hero-module-hit" data-jump-variant="cel3d">
+              <!-- Top Face -->
+              <polygon points="348,206 506,118 760,118 602,206" fill="url(#mat-graphite-top)" stroke="#383C42" stroke-width="1" />
+              <!-- Front Face -->
+              <polygon points="348,206 602,206 602,242 348,242" fill="url(#mat-graphite-front)" stroke="#23262B" stroke-width="0.75" />
+              <!-- Right Divider Bevel -->
+              <polygon points="602,206 760,118 760,154 602,242" fill="url(#mat-graphite-side)" />
+
+              <!-- Recessed Smoky Acrylic OLED Screen -->
+              <polygon points="416,188 518,132 688,132 586,188" fill="#0B0C0E" stroke="#2D3036" stroke-width="1.2" />
+              <!-- Crisp White Wireframe Cube inside OLED -->
+              <g stroke="#F3F2EE" stroke-width="1.1" fill="none" opacity="0.92">
+                <polygon points="536,162 560,150 584,162 560,174" />
+                <polygon points="536,148 560,136 584,148 560,160" />
+                <line x1="536" y1="148" x2="536" y2="162" />
+                <line x1="560" y1="160" x2="560" y2="174" />
+                <line x1="584" y1="148" x2="584" y2="162" />
+              </g>
+              <!-- Diagonal Softbox Reflection on Acrylic -->
+              <polygon points="450,188 552,132 586,132 484,188" fill="#FFFFFF" opacity="0.045" />
+
+              <!-- Signal Cobalt Status Bar -->
+              <polygon points="384,192 406,180 412,180 390,192" fill="#2952FF" />
+
+              <!-- Laser-Etched Label -->
+              <text x="412" y="199" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#8C8F94" letter-spacing="1.2">02 / CEL-3D</text>
+
+              <!-- Milled Cooling Vents on Front Face -->
+              <g fill="#25282D">
+                <rect x="372" y="217" width="3" height="12" rx="1" />
+                <rect x="380" y="217" width="3" height="12" rx="1" />
+                <rect x="388" y="217" width="3" height="12" rx="1" />
+                <rect x="396" y="217" width="3" height="12" rx="1" />
+                <rect x="404" y="217" width="3" height="12" rx="1" />
+              </g>
+              <rect x="546" y="221" width="28" height="4" rx="2" fill="#2952FF" />
+            </g>
+
+            <!-- ============================================================
+                 DOCKED MODULE 03: MIX-14 (Right — Brushed Silver + Acid Chartreuse VU)
+                 ============================================================ -->
+            <g class="hero-module-hit" data-jump-variant="mix14">
+              <!-- Top Face -->
+              <polygon points="616,206 774,118 1028,118 870,206" fill="url(#mat-silver-top)" stroke="#F0F2F4" stroke-width="1" />
+              <!-- Front Face -->
+              <polygon points="616,206 870,206 870,242 616,242" fill="url(#mat-silver-front)" stroke="#9DA2A8" stroke-width="0.75" />
+              <!-- Right Outer Bevel -->
+              <polygon points="870,206 1028,118 1028,154 870,242" fill="url(#mat-silver-side)" />
+
+              <!-- Precision Motorized Fader Slots -->
+              <line x1="726" y1="186" x2="806" y2="142" stroke="#222428" stroke-width="4" stroke-linecap="round" />
+              <line x1="774" y1="186" x2="854" y2="142" stroke="#222428" stroke-width="4" stroke-linecap="round" />
+              <!-- Fader Caps -->
+              <polygon points="750,168 764,160 776,166 762,174" fill="#181A1D" stroke="#42464D" stroke-width="0.7" />
+              <polygon points="814,158 828,150 840,156 826,164" fill="#181A1D" stroke="#42464D" stroke-width="0.7" />
+
+              <!-- Acid Chartreuse Vertical LED Meter Bar (Perspective Aligned) -->
+              <g>
+                <polygon points="852,188 866,180 874,180 860,188" fill="#C8F000" />
+                <polygon points="870,178 884,170 892,170 878,178" fill="#C8F000" />
+                <polygon points="888,168 902,160 910,160 896,168" fill="#C8F000" />
+                <polygon points="906,158 920,150 928,150 914,158" fill="#C8F000" />
+                <polygon points="924,148 938,140 946,140 932,148" fill="#C8F000" opacity="0.85" />
+                <polygon points="942,138 956,130 964,130 950,138" fill="#2A2D33" opacity="0.4" />
+              </g>
+
+              <!-- Laser-Etched Label -->
+              <text x="682" y="198" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#4A4D52" letter-spacing="1.2">03 / MIX-14</text>
+
+              <!-- Front Headphone / Master Out -->
+              <circle cx="644" cy="224" r="5" fill="#1B1D21" stroke="#7E8388" stroke-width="1" />
+              <rect x="814" y="221" width="32" height="4" rx="2" fill="#C8F000" />
+            </g>
+
+            <!-- Interactive Micro-Hint Under Rack -->
+            <text x="560" y="316" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#6B6D70" letter-spacing="1.5">
+              CLICK ANY DOCKED MODULE TO INSPECT VARIANT &amp; SWITCH THEME
+            </text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. DYNAMIC VARIANT SWITCHER (min-h-[85vh], Light Canvas #F3F2EE)
+         ====================================================================== -->
+    <section id="modules" class="min-h-[85vh] bg-paper py-20 lg:py-24 border-b border-hairlineLight">
+      <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+        <!-- Section Header + Segmented Tabs -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+          <div>
+            <p class="type-mono text-[11px] text-inkSecondary mb-3">SECTION 01 // MODULAR ARCHITECTURE</p>
+            <h2 class="type-display font-semibold text-[36px] sm:text-[48px] text-inkPrimary">
+              Three deterministic units.<br />One unified pipeline.
+            </h2>
+          </div>
+
+          <!-- 3 Tactile Segmented Tabs -->
+          <div
+            class="inline-flex flex-wrap sm:flex-nowrap p-1 bg-concrete border border-hairlineLight rounded-sm self-start lg:self-auto"
+            role="tablist"
+            aria-label="Pipeline Modules"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-variant-tab="vector"
+              class="variant-tab type-mono text-[11px] font-medium px-4 py-2.5 rounded-sm transition-colors cursor-pointer accent-bg"
+            >
+              01 / VECTOR
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-variant-tab="cel3d"
+              class="variant-tab type-mono text-[11px] font-medium px-4 py-2.5 rounded-sm transition-colors cursor-pointer text-inkSecondary hover:text-inkPrimary"
+            >
+              02 / CEL-3D
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-variant-tab="mix14"
+              class="variant-tab type-mono text-[11px] font-medium px-4 py-2.5 rounded-sm transition-colors cursor-pointer text-inkSecondary hover:text-inkPrimary"
+            >
+              03 / MIX-14
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage + Right Spec Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Fixed Aspect-Ratio Hardware Stage (Zero Layout Shift) -->
+          <div
+            id="variant-stage-bg"
+            class="lg:col-span-7 relative bg-concrete border border-hairlineLight rounded-sm overflow-hidden flex items-center justify-center min-h-[380px] sm:min-h-[460px] transition-colors duration-200"
+          >
+            <!-- Top-left Stage Index -->
+            <div class="absolute top-4 left-4 z-20 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full accent-dot"></span>
+              <span id="stage-label" class="type-mono text-[11px] text-inkSecondary">ASSET A2 // 85MM F/8 STUDIO LOCK</span>
+            </div>
+
+            <!-- Centered Normalized Stage Container -->
+            <div class="relative w-full max-w-[540px] aspect-[4/3] flex items-center justify-center p-6">
+              <!-- Custom Uploaded PNG Cutout Layer (Hidden until user drops PNG) -->
+              <img
+                id="custom-cutout-img"
+                src=""
+                alt="Custom Studio PNG Cutout Preview"
+                class="hidden max-w-full max-h-full object-contain hardware-shadow z-10"
+              />
+
+              <!-- Variant 01: VECTOR SVG -->
+              <div id="stage-vector" class="stage-item is-visible absolute inset-0 flex items-center justify-center p-6">
+                <svg viewBox="0 0 600 450" class="w-full h-full hardware-shadow" aria-label="Module 01 VECTOR">
+                  <defs>
+                    <linearGradient id="v1-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#F7F6F2" />
+                      <stop offset="100%" stop-color="#E3E1DA" />
+                    </linearGradient>
+                    <linearGradient id="v1-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#D7D5CD" />
+                      <stop offset="100%" stop-color="#C4C1B8" />
+                    </linearGradient>
+                    <linearGradient id="v1-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#BCB9B0" />
+                      <stop offset="100%" stop-color="#A6A399" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Main Isometric Body -->
+                  <polygon points="74,244 236,136 526,136 364,244" fill="url(#v1-top)" stroke="#FFFFFF" stroke-width="1.2" />
+                  <polygon points="74,244 364,244 364,296 74,296" fill="url(#v1-front)" stroke="#C2BFB6" stroke-width="1" />
+                  <polygon points="364,244 526,136 526,188 364,296" fill="url(#v1-side)" />
+
+                  <!-- 3 Precision Matte Black Mechanical Keys -->
+                  <g transform="translate(136, 186)">
+                    <polygon points="0,18 26,0 64,0 38,18" fill="#232529" stroke="#3B3E45" stroke-width="0.8" />
+                    <polygon points="0,18 38,18 38,28 0,28" fill="#141518" />
+                    <polygon points="38,18 64,0 64,10 38,28" fill="#0B0C0E" />
+                  </g>
+                  <g transform="translate(194, 186)">
+                    <polygon points="0,18 26,0 64,0 38,18" fill="#232529" stroke="#3B3E45" stroke-width="0.8" />
+                    <polygon points="0,18 38,18 38,28 0,28" fill="#141518" />
+                    <polygon points="38,18 64,0 64,10 38,28" fill="#0B0C0E" />
+                  </g>
+                  <g transform="translate(252, 186)">
+                    <polygon points="0,18 26,0 64,0 38,18" fill="#232529" stroke="#3B3E45" stroke-width="0.8" />
+                    <polygon points="0,18 38,18 38,28 0,28" fill="#141518" />
+                    <polygon points="38,18 64,0 64,10 38,28" fill="#0B0C0E" />
+                  </g>
+
+                  <!-- Oversized International Orange Knurled Rotary Encoder -->
+                  <ellipse cx="384" cy="186" rx="48" ry="27" fill="#B53400" />
+                  <path d="M336,166 L336,186 A48,27 0 0,0 432,186 L432,166 Z" fill="#D13C00" />
+                  <ellipse cx="384" cy="166" rx="48" ry="27" fill="#FF4D00" stroke="#FF7B42" stroke-width="1" />
+                  <line x1="384" y1="166" x2="412" y2="150" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+
+                  <!-- Laser-Etched Swiss Typography -->
+                  <text x="150" y="232" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#6B6D70" letter-spacing="1.6">01 / VECTOR</text>
+                  <rect x="104" y="266" width="24" height="7" rx="3.5" fill="#26282C" />
+                  <circle cx="144" cy="269.5" r="3" fill="#FF4D00" />
+                </svg>
+              </div>
+
+              <!-- Variant 02: CEL-3D SVG -->
+              <div id="stage-cel3d" class="stage-item is-hidden absolute inset-0 flex items-center justify-center p-6">
+                <svg viewBox="0 0 600 450" class="w-full h-full hardware-shadow" aria-label="Module 02 CEL-3D">
+                  <defs>
+                    <linearGradient id="v2-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#292C32" />
+                      <stop offset="100%" stop-color="#191B1F" />
+                    </linearGradient>
+                    <linearGradient id="v2-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#141619" />
+                      <stop offset="100%" stop-color="#0B0C0E" />
+                    </linearGradient>
+                    <linearGradient id="v2-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#1D2025" />
+                      <stop offset="100%" stop-color="#101114" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Main Isometric Body -->
+                  <polygon points="74,244 236,136 526,136 364,244" fill="url(#v2-top)" stroke="#3B3F47" stroke-width="1.2" />
+                  <polygon points="74,244 364,244 364,296 74,296" fill="url(#v2-front)" stroke="#23262C" stroke-width="1" />
+                  <polygon points="364,244 526,136 526,188 364,296" fill="url(#v2-side)" />
+
+                  <!-- Recessed Smoky Acrylic Display -->
+                  <polygon points="154,222 256,154 452,154 350,222" fill="#090A0C" stroke="#2D3138" stroke-width="1.4" />
+                  <!-- Crisp White 3D Cel-Shaded Wireframe Cube -->
+                  <g stroke="#F3F2EE" stroke-width="1.4" fill="none">
+                    <polygon points="274,192 308,174 342,192 308,210" />
+                    <polygon points="274,172 308,154 342,172 308,190" />
+                    <line x1="274" y1="172" x2="274" y2="192" />
+                    <line x1="308" y1="190" x2="308" y2="210" />
+                    <line x1="342" y1="172" x2="342" y2="192" />
+                  </g>
+                  <!-- Subtle Glass Softbox Reflection -->
+                  <polygon points="196,222 298,154 340,154 238,222" fill="#FFFFFF" opacity="0.05" />
+
+                  <!-- Signal Cobalt Recessed Status Bar -->
+                  <polygon points="116,226 144,208 152,208 124,226" fill="#2952FF" />
+
+                  <!-- Laser-Etched Swiss Typography -->
+                  <text x="150" y="236" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#90949A" letter-spacing="1.6">02 / CEL-3D</text>
+
+                  <!-- Milled Cooling Vents -->
+                  <g fill="#262930">
+                    <rect x="104" y="260" width="4" height="18" rx="1.5" />
+                    <rect x="114" y="260" width="4" height="18" rx="1.5" />
+                    <rect x="124" y="260" width="4" height="18" rx="1.5" />
+                    <rect x="134" y="260" width="4" height="18" rx="1.5" />
+                    <rect x="144" y="260" width="4" height="18" rx="1.5" />
+                  </g>
+                  <rect x="300" y="266" width="38" height="5" rx="2.5" fill="#2952FF" />
+                </svg>
+              </div>
+
+              <!-- Variant 03: MIX-14 SVG -->
+              <div id="stage-mix14" class="stage-item is-hidden absolute inset-0 flex items-center justify-center p-6">
+                <svg viewBox="0 0 600 450" class="w-full h-full hardware-shadow" aria-label="Module 03 MIX-14">
+                  <defs>
+                    <linearGradient id="v3-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#E6E8EA" />
+                      <stop offset="50%" stop-color="#D2D5D9" />
+                      <stop offset="100%" stop-color="#BFC3C8" />
+                    </linearGradient>
+                    <linearGradient id="v3-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#B3B7BC" />
+                      <stop offset="100%" stop-color="#9A9FA5" />
+                    </linearGradient>
+                    <linearGradient id="v3-side" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#93989D" />
+                      <stop offset="100%" stop-color="#7B8085" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Main Isometric Body -->
+                  <polygon points="74,244 236,136 526,136 364,244" fill="url(#v3-top)" stroke="#F4F5F7" stroke-width="1.2" />
+                  <polygon points="74,244 364,244 364,296 74,296" fill="url(#v3-front)" stroke="#9DA2A8" stroke-width="1" />
+                  <polygon points="364,244 526,136 526,188 364,296" fill="url(#v3-side)" />
+
+                  <!-- 2 Precision Motorized Fader Slots -->
+                  <line x1="176" y1="216" x2="266" y2="156" stroke="#1E2024" stroke-width="6" stroke-linecap="round" />
+                  <line x1="234" y1="216" x2="324" y2="156" stroke="#1E2024" stroke-width="6" stroke-linecap="round" />
+                  <!-- Motorized Fader Caps -->
+                  <polygon points="204,192 222,180 238,188 220,200" fill="#181A1D" stroke="#454950" stroke-width="0.9" />
+                  <polygon points="274,176 292,164 308,172 290,184" fill="#181A1D" stroke="#454950" stroke-width="0.9" />
+
+                  <!-- Horizontal Acid Chartreuse LED Loudness Meter Bar -->
+                  <g>
+                    <polygon points="316,216 334,204 344,204 326,216" fill="#C8F000" />
+                    <polygon points="338,202 356,190 366,190 348,202" fill="#C8F000" />
+                    <polygon points="360,188 378,176 388,176 370,188" fill="#C8F000" />
+                    <polygon points="382,174 400,162 410,162 392,174" fill="#C8F000" />
+                    <polygon points="404,160 422,148 432,148 414,160" fill="#C8F000" />
+                    <polygon points="426,146 444,138 454,138 436,146" fill="#2A2D33" opacity="0.35" />
+                  </g>
+
+                  <!-- Laser-Etched Swiss Typography -->
+                  <text x="144" y="234" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#46494E" letter-spacing="1.4">03 / MIX-14  ·  -14 LUFS</text>
+
+                  <circle cx="110" cy="270" r="7" fill="#1B1D21" stroke="#7B8085" stroke-width="1.2" />
+                  <rect x="296" y="266" width="42" height="5" rx="2.5" fill="#C8F000" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Studio QA Tool: Drop PNG Cutout + Halo Check Toggle -->
+            <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <label
+                  for="png-upload-input"
+                  class="type-mono text-[10px] px-2.5 py-1.5 bg-paper/90 border border-hairlineLight text-inkPrimary hover:border-inkPrimary rounded-sm cursor-pointer transition-colors"
+                >
+                  DROP PNG CUTOUT
+                </label>
+                <input id="png-upload-input" type="file" accept="image/png,image/webp" class="hidden" />
+                <button
+                  id="reset-cutout-btn"
+                  type="button"
+                  class="hidden type-mono text-[10px] px-2.5 py-1.5 bg-graphite text-paper rounded-sm cursor-pointer hover:opacity-90"
+                >
+                  RESET SVG
+                </button>
+              </div>
+
+              <!-- Halo Check Background Swatches -->
+              <div class="flex items-center gap-1.5 bg-paper/90 border border-hairlineLight px-2 py-1 rounded-sm">
+                <span class="type-mono text-[9px] text-inkSecondary mr-1">HALO CHECK:</span>
+                <button
+                  type="button"
+                  data-halo-bg="light"
+                  title="Light Canvas (#E7E5DF)"
+                  class="w-4 h-4 rounded-sm border border-inkPrimary bg-[#E7E5DF] cursor-pointer"
+                ></button>
+                <button
+                  type="button"
+                  data-halo-bg="dark"
+                  title="Dark Canvas (#111214)"
+                  class="w-4 h-4 rounded-sm border border-hairlineLight bg-[#111214] cursor-pointer"
+                ></button>
+                <button
+                  type="button"
+                  data-halo-bg="orange"
+                  title="Saturated Orange (#FF4D00)"
+                  class="w-4 h-4 rounded-sm border border-hairlineLight bg-[#FF4D00] cursor-pointer"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Technical Spec Panel -->
+          <div class="lg:col-span-5 bg-concrete border border-hairlineLight rounded-sm p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 mb-6 border-b border-hairlineLight">
+                <span id="spec-code" class="type-mono text-[12px] font-medium text-inkPrimary">01 / VECTOR</span>
+                <span id="spec-hex" class="type-mono text-[11px] text-inkSecondary">ACCENT #FF4D00</span>
+              </div>
+
+              <h3 id="spec-title" class="type-display font-semibold text-[30px] sm:text-[36px] text-inkPrimary mb-4">
+                2D Puppet &amp; Motion Rigging
+              </h3>
+
+              <p id="spec-desc" class="text-[15px] leading-relaxed text-inkSecondary mb-8">
+                Deterministic vector rigging that binds script phonemes directly to 60fps SVG bone transforms. Zero manual keyframes, zero timeline drift across multi-minute exports.
+              </p>
+
+              <!-- 3-Row Technical Spec Table -->
+              <div id="spec-list" class="space-y-3 border-t border-hairlineLight pt-6">
+                <div class="flex items-center justify-between py-2 border-b border-hairlineLight/70">
+                  <span class="type-mono text-[11px] text-inkSecondary">ENGINE</span>
+                  <span class="type-mono text-[11px] text-inkPrimary">2D PUPPET &amp; MOTION RIGGING</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-hairlineLight/70">
+                  <span class="type-mono text-[11px] text-inkSecondary">FRAME PASS</span>
+                  <span class="type-mono text-[11px] text-inkPrimary">60FPS SVG / VECTOR PASS</span>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                  <span class="type-mono text-[11px] text-inkSecondary">TOLERANCE</span>
+                  <span class="type-mono text-[11px] text-inkPrimary">ZERO KEYFRAME DRIFT</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-hairlineLight flex items-center justify-between">
+              <span class="type-mono text-[11px] text-inkSecondary">INCLUDED IN MASTER LICENSE</span>
+              <button
+                type="button"
+                data-open-modal
+                class="accent-bg type-mono text-[11px] font-medium px-4 py-2 rounded-sm cursor-pointer hover:opacity-90"
+              >
+                INSPECT MANIFEST →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. EDITORIAL BENTO GRID (Light Canvas #F3F2EE, 12-Col, 16px Gap)
+         ====================================================================== -->
+    <section id="specs" class="bg-paper py-20 lg:py-24">
+      <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+        <div class="mb-12">
+          <p class="type-mono text-[11px] text-inkSecondary mb-3">SECTION 02 // SYSTEM TELEMETRY</p>
+          <h2 class="type-display font-semibold text-[36px] sm:text-[48px] text-inkPrimary">
+            Built for headless precision.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- CARD 1 (8 Cols): Deterministic Pipeline + Patch Cables SVG -->
+          <article class="bento-card lg:col-span-8 rounded-sm p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-start justify-between mb-6">
+              <div>
+                <p class="type-mono text-[11px] text-inkSecondary mb-1">01 // NODE CHAINING</p>
+                <h3 class="type-display font-semibold text-[24px] sm:text-[28px] text-inkPrimary">
+                  DETERMINISTIC PIPELINE
+                </h3>
+              </div>
+              <span class="bento-arrow type-mono text-[16px] text-inkPrimary">↗</span>
+            </div>
+
+            <!-- Top-Down Flat-Lay Architectural SVG: 3 Matte Black Braided Patch Cables -->
+            <div class="my-4 bg-paper border border-hairlineLight rounded-sm p-4 sm:p-6">
+              <svg viewBox="0 0 760 180" class="w-full h-auto" role="img" aria-label="Patch cables plugged into SCRIPT, RENDER, and EXPORT aluminum ports">
+                <!-- Brushed Aluminum Port Rail -->
+                <rect x="20" y="16" width="720" height="54" rx="3" fill="#D5D8DC" stroke="#B8BCC2" stroke-width="1" />
+                <!-- Port 1: SCRIPT -->
+                <circle cx="150" cy="43" r="16" fill="#AEB3B9" stroke="#8C9197" stroke-width="1.2" />
+                <circle cx="150" cy="43" r="10" fill="#181A1D" />
+                <text x="150" y="92" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#141413" letter-spacing="1.4">SCRIPT</text>
+
+                <!-- Port 2: RENDER -->
+                <circle cx="380" cy="43" r="16" fill="#AEB3B9" stroke="#8C9197" stroke-width="1.2" />
+                <circle cx="380" cy="43" r="10" fill="#181A1D" />
+                <text x="380" y="92" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#141413" letter-spacing="1.4">RENDER</text>
+
+                <!-- Port 3: EXPORT -->
+                <circle cx="610" cy="43" r="16" fill="#AEB3B9" stroke="#8C9197" stroke-width="1.2" />
+                <circle cx="610" cy="43" r="10" fill="#181A1D" />
+                <text x="610" y="92" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#141413" letter-spacing="1.4">EXPORT</text>
+
+                <!-- 3 Matte Black Braided Right-Angle Patch Cables -->
+                <!-- Cable 1 -->
+                <rect x="139" y="32" width="22" height="36" rx="4" fill="#1F2125" stroke="#363940" stroke-width="1" />
+                <path d="M150,68 L150,176" stroke="#181A1D" stroke-width="10" stroke-linecap="square" />
+                <path d="M150,68 L150,176" stroke="#2D3036" stroke-width="10" stroke-dasharray="3 4" />
+
+                <!-- Cable 2 -->
+                <rect x="369" y="32" width="22" height="36" rx="4" fill="#1F2125" stroke="#363940" stroke-width="1" />
+                <path d="M380,68 L380,176" stroke="#181A1D" stroke-width="10" stroke-linecap="square" />
+                <path d="M380,68 L380,176" stroke="#2D3036" stroke-width="10" stroke-dasharray="3 4" />
+
+                <!-- Cable 3 -->
+                <rect x="599" y="32" width="22" height="36" rx="4" fill="#1F2125" stroke="#363940" stroke-width="1" />
+                <path d="M610,68 L610,176" stroke="#181A1D" stroke-width="10" stroke-linecap="square" />
+                <path d="M610,68 L610,176" stroke="#2D3036" stroke-width="10" stroke-dasharray="3 4" />
+              </svg>
+            </div>
+
+            <!-- Live Cycling Mono Terminal Readout -->
+            <div class="mt-4 bg-graphite text-paper rounded-sm px-4 py-3 flex items-center justify-between gap-4 overflow-x-auto">
+              <div class="flex items-center gap-3 whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full accent-dot shrink-0"></span>
+                <code id="pipeline-log" class="type-mono text-[11px] text-paper">
+                  words.json → framing_probe → render_pass → verify_benchmark.py → OK
+                </code>
+              </div>
+              <span class="type-mono text-[10px] text-inkSecondary shrink-0">EXIT 0</span>
+            </div>
+          </article>
+
+          <!-- CARD 2 (4 Cols): Zero-Touch Audio Stat Card -->
+          <article class="bento-card lg:col-span-4 rounded-sm p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="type-mono text-[11px] text-inkSecondary mb-1">02 // BROADCAST SPEC</p>
+                <h3 class="type-display font-semibold text-[24px] text-inkPrimary">ZERO-TOUCH AUDIO</h3>
+              </div>
+              <span class="bento-arrow type-mono text-[16px] text-inkPrimary">↗</span>
+            </div>
+
+            <div class="my-10">
+              <div class="type-display font-semibold text-[60px] sm:text-[72px] text-inkPrimary leading-none">
+                -14.0
+              </div>
+              <div class="type-mono text-[13px] text-inkPrimary mt-2">LUFS INTEGRATED</div>
+              <div class="type-mono text-[11px] text-inkSecondary mt-1">0.0 dBTP TRUE PEAK LIMITER</div>
+            </div>
+
+            <!-- Segmented Real-Time Animated Horizontal VU Meter -->
+            <div>
+              <div class="flex justify-between type-mono text-[10px] text-inkSecondary mb-2">
+                <span>-48</span>
+                <span>-24</span>
+                <span>-14</span>
+                <span>0 dB</span>
+              </div>
+              <div id="vu-meter" class="grid grid-cols-16 gap-1 h-4" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+                <!-- 16 VU segments populated by JS -->
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 3 (12 Cols): Interactive Before/After Timing Strip -->
+          <article id="workflow" class="bento-card lg:col-span-12 rounded-sm p-6 sm:p-8">
+            <div class="flex items-start justify-between mb-6">
+              <div>
+                <p class="type-mono text-[11px] text-inkSecondary mb-1">03 // FRAME-ACCURATE SYNC</p>
+                <h3 class="type-display font-semibold text-[24px] sm:text-[28px] text-inkPrimary">
+                  RAW SCRIPT TO LOCKED TIMECODE
+                </h3>
+              </div>
+              <span class="bento-arrow type-mono text-[16px] text-inkPrimary">↗</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left Column: Interactive Narrator Script Tokens -->
+              <div class="lg:col-span-6 bg-paper border border-hairlineLight rounded-sm p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4 pb-3 border-b border-hairlineLight">
+                    <span class="type-mono text-[11px] text-inkSecondary">INPUT // NARRATOR_SCRIPT.TXT</span>
+                    <span class="type-mono text-[10px] text-inkSecondary">HOVER OR CLICK ANY WORD</span>
+                  </div>
+                  <p id="script-tokens" class="text-[22px] sm:text-[26px] leading-[1.45] font-medium text-inkPrimary">
+                    <!-- Interactive tokens injected by JS -->
+                  </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-hairlineLight flex items-center justify-between type-mono text-[11px] text-inkSecondary">
+                  <span>TTS ENGINE: KOKORO / PUCK</span>
+                  <span>RATE: 24 FPS LOCKED</span>
+                </div>
+              </div>
+
+              <!-- Right Column: Synchronized words.json Cue Block -->
+              <div class="lg:col-span-6 bg-graphite text-paper rounded-sm p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-hairlineDark">
+                  <span class="type-mono text-[11px] text-inkSecondary">OUTPUT // WORDS.JSON</span>
+                  <span id="cue-frame-badge" class="type-mono text-[11px] px-2 py-0.5 rounded-sm accent-bg">FRAME 0000</span>
+                </div>
+
+                <pre id="json-cue-output" class="font-mono text-[13px] leading-relaxed text-[#E7E5DF] overflow-x-auto"></pre>
+
+                <div class="mt-6 pt-4 border-t border-hairlineDark flex items-center justify-between type-mono text-[11px] text-inkSecondary">
+                  <span id="cue-camera-label">CAMERA: CAM_ISO_34</span>
+                  <span>DRIFT: 0.000s</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. MACRO PROOF SECTION (Hard Cut to Dark Canvas #111214)
+         ====================================================================== -->
+    <section class="bg-graphite border-t border-hairlineDark">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Left Plate (A5 — Macro: Chamfer & Dial) -->
+        <div class="macro-plate relative aspect-square overflow-hidden border-b md:border-b-0 md:border-r border-hairlineDark bg-[#111214]">
+          <div class="macro-plate-inner w-full h-full">
+            <svg viewBox="0 0 800 800" class="w-full h-full" role="img" aria-label="Macro close-up of diamond-cut chamfered aluminum corner and knurled International Orange rotary dial">
+              <defs>
+                <linearGradient id="macro-alu" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#22252A" />
+                  <stop offset="100%" stop-color="#131518" />
+                </linearGradient>
+                <linearGradient id="macro-chamfer" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6B7078" />
+                  <stop offset="50%" stop-color="#3A3E45" />
+                  <stop offset="100%" stop-color="#1D1F24" />
+                </linearGradient>
+                <radialGradient id="macro-orange-dial" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FF6D2E" />
+                  <stop offset="65%" stop-color="#FF4D00" />
+                  <stop offset="100%" stop-color="#B83500" />
+                </radialGradient>
+              </defs>
+
+              <!-- Dark Studio Void -->
+              <rect width="800" height="800" fill="#0B0C0E" />
+
+              <!-- 45-Degree Diamond-Cut Chamfered Dark Graphite Chassis -->
+              <polygon points="110,110 800,110 800,800 110,800" fill="url(#macro-chamfer)" />
+              <polygon points="134,134 800,134 800,800 134,800" fill="url(#macro-alu)" />
+
+              <!-- Crisp White Laser-Etched Tick Marks Around Dial -->
+              <g stroke="#F3F2EE" stroke-width="2" opacity="0.85">
+                <line x1="470" y1="210" x2="470" y2="234" />
+                <line x1="590" y1="242" x2="578" y2="262" />
+                <line x1="678" y1="330" x2="658" y2="342" />
+                <line x1="710" y1="450" x2="686" y2="450" />
+                <line x1="350" y1="242" x2="362" y2="262" />
+                <line x1="262" y1="330" x2="282" y2="342" />
+                <line x1="230" y1="450" x2="254" y2="450" />
+              </g>
+
+              <!-- Laser-Etched 24FPS Swiss Mono Typography -->
+              <text x="196" y="220" font-family="'IBM Plex Mono', monospace" font-size="20" fill="#F3F2EE" letter-spacing="3" opacity="0.9">24FPS</text>
+              <text x="196" y="246" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#6B6D70" letter-spacing="2">FRAME LOCK</text>
+
+              <!-- Finely Knurled International Orange Aluminum Rotary Dial -->
+              <circle cx="470" cy="450" r="196" fill="#0D0E10" />
+              <circle cx="470" cy="450" r="186" fill="none" stroke="#CC3C00" stroke-width="14" stroke-dasharray="4 6" />
+              <circle cx="470" cy="450" r="176" fill="url(#macro-orange-dial)" stroke="#FF834D" stroke-width="2" />
+              <circle cx="470" cy="450" r="142" fill="none" stroke="#D94000" stroke-width="1.5" opacity="0.5" />
+              <!-- White Position Notch -->
+              <line x1="470" y1="450" x2="565" y2="355" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- Pinned Bottom-Left Caption (24px) -->
+          <div class="absolute bottom-6 left-6 z-10">
+            <p class="type-mono text-[11px] text-paper">A5 // MACRO: CHAMFER &amp; DIAL</p>
+            <p class="type-mono text-[10px] text-inkSecondary mt-1">BEAD-BLASTED GRAPHITE · 24FPS DETENT</p>
+          </div>
+        </div>
+
+        <!-- Right Plate (A6 — Macro: Acrylic Display) -->
+        <div class="macro-plate relative aspect-square overflow-hidden bg-[#111214]">
+          <div class="macro-plate-inner w-full h-full">
+            <svg viewBox="0 0 800 800" class="w-full h-full" role="img" aria-label="Macro close-up of recessed smoky acrylic OLED showing waveform and -14.0 LUFS LOCKED">
+              <!-- Dark Anodized Aluminum Surround -->
+              <rect width="800" height="800" fill="#17191D" />
+              <!-- Recessed Bezel -->
+              <rect x="88" y="138" width="624" height="524" rx="8" fill="#0B0C0E" stroke="#2D3138" stroke-width="3" />
+              <rect x="104" y="154" width="592" height="492" rx="4" fill="#070809" />
+
+              <!-- OLED Readout Header -->
+              <text x="148" y="218" font-family="'IBM Plex Mono', monospace" font-size="18" fill="#6B6D70" letter-spacing="2.5">CH 01–02 // MASTER BUS</text>
+              <text x="148" y="264" font-family="'IBM Plex Mono', monospace" font-size="30" fill="#C8F000" letter-spacing="2">-14.0 LUFS // LOCKED</text>
+
+              <!-- Crisp Animated White & Acid Chartreuse Audio Waveform -->
+              <g transform="translate(148, 340)">
+                <line x1="0" y1="80" x2="504" y2="80" stroke="#2A2D33" stroke-width="1.5" />
+                <rect class="oled-bar" style="animation-delay: 0.0s" x="10" y="50" width="8" height="60" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.1s" x="30" y="34" width="8" height="92" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.2s" x="50" y="20" width="8" height="120" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.3s" x="70" y="42" width="8" height="76" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.15s" x="90" y="14" width="8" height="132" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.25s" x="110" y="38" width="8" height="84" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.4s" x="130" y="56" width="8" height="48" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.05s" x="150" y="26" width="8" height="108" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.35s" x="170" y="10" width="8" height="140" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.2s" x="190" y="40" width="8" height="80" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.45s" x="210" y="52" width="8" height="56" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.1s" x="230" y="18" width="8" height="124" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.3s" x="250" y="32" width="8" height="96" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.5s" x="270" y="48" width="8" height="64" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.15s" x="290" y="22" width="8" height="116" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.25s" x="310" y="12" width="8" height="136" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.4s" x="330" y="36" width="8" height="88" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.05s" x="350" y="54" width="8" height="52" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.35s" x="370" y="28" width="8" height="104" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.2s" x="390" y="44" width="8" height="72" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.45s" x="410" y="24" width="8" height="112" fill="#C8F000" />
+                <rect class="oled-bar" style="animation-delay: 0.1s" x="430" y="46" width="8" height="68" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.3s" x="450" y="58" width="8" height="44" fill="#F3F2EE" />
+                <rect class="oled-bar" style="animation-delay: 0.15s" x="470" y="36" width="8" height="88" fill="#C8F000" />
+              </g>
+
+              <!-- Bottom OLED Metadata -->
+              <text x="148" y="590" font-family="'IBM Plex Mono', monospace" font-size="16" fill="#6B6D70" letter-spacing="2">PEAK: -0.1 dBTP   ·   48KHZ / 24-BIT</text>
+
+              <!-- Realistic Diagonal Softbox Glass Reflection -->
+              <polygon points="104,154 440,154 220,646 104,646" fill="#FFFFFF" opacity="0.035" />
+              <line x1="440" y1="154" x2="220" y2="646" stroke="#FFFFFF" stroke-width="1" opacity="0.08" />
+            </svg>
+          </div>
+
+          <!-- Pinned Bottom-Left Caption (24px) -->
+          <div class="absolute bottom-6 left-6 z-10">
+            <p class="type-mono text-[11px] text-paper">A6 // MACRO: ACRYLIC DISPLAY</p>
+            <p class="type-mono text-[10px] text-inkSecondary mt-1">SMOKY GLASS OLED · REAL-TIME LUFS LOCK</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. MANIFESTO CLOSER & FOOTER (Dark Canvas #111214)
+         ====================================================================== -->
+    <section class="bg-graphite text-paper py-28 sm:py-36 px-4 sm:px-6 border-t border-hairlineDark">
+      <div class="max-w-[680px] mx-auto text-center">
+        <p class="type-mono text-[11px] text-inkSecondary mb-8">MANIFESTO // 01</p>
+
+        <blockquote class="type-serif text-[28px] sm:text-[36px] text-paper font-normal">
+          Automated video pipelines should feel like
+          <span class="italic">precision Swiss instruments</span>—not noisy slop generators.
+          Every frame, every lighting angle, and every decibel belongs to a deterministic specification you can inspect, reproduce, and ship at scale.
+        </blockquote>
+
+        <div class="mt-12">
+          <button
+            type="button"
+            data-open-modal
+            class="accent-bg type-mono text-[12px] sm:text-[13px] font-medium px-8 py-4 rounded-sm cursor-pointer hover:opacity-90"
+          >
+            ACQUIRE RIGLINE // 01 — $49
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Minimal Footer -->
+  <footer class="bg-graphite border-t border-hairlineDark py-8 px-4 sm:px-6 lg:px-12">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <span class="type-mono text-[11px] text-inkSecondary">
+        REV 1.04 // PYTHON 3.13 + BLENDER + LUFS-14 // BUILT FOR SOLO OPERATORS
+      </span>
+      <span class="type-mono text-[11px] text-inkSecondary">
+        RIGLINE // 01 — ALL RIGHTS RESERVED
+      </span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       7. INDUSTRIAL CHECKOUT / SPEC MODAL
+       ======================================================================== -->
+  <div
+    id="checkout-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-graphite/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="w-full max-w-[560px] bg-paper border border-inkPrimary rounded-sm overflow-hidden shadow-2xl">
+      <!-- Modal Top Bar -->
+      <div class="px-6 py-4 bg-concrete border-b border-hairlineLight flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full accent-dot"></span>
+          <span id="modal-title" class="type-mono text-[11px] font-medium text-inkPrimary">RIGLINE // 01 — PACKAGE MANIFEST</span>
+        </div>
+        <button
+          type="button"
+          id="close-modal-btn"
+          class="type-mono text-[11px] text-inkSecondary hover:text-inkPrimary cursor-pointer px-2 py-1"
+        >
+          ESC [×]
+        </button>
+      </div>
+
+      <!-- Modal Content: Checkout Form State -->
+      <div id="modal-form-view" class="p-6 sm:p-8">
+        <p class="type-mono text-[10px] text-inkSecondary mb-3">INCLUDED DELIVERABLES</p>
+        <ul class="space-y-2.5 mb-6 border-y border-hairlineLight py-4">
+          <li class="flex items-center justify-between text-[13px]">
+            <span class="font-medium text-inkPrimary">01–03 Core Pipeline Modules (VECTOR, CEL-3D, MIX-14)</span>
+            <span class="type-mono text-[10px] text-inkSecondary">PYTHON 3.13</span>
+          </li>
+          <li class="flex items-center justify-between text-[13px]">
+            <span class="font-medium text-inkPrimary">Blender FK Framing Probe &amp; Cel Shader Rig</span>
+            <span class="type-mono text-[10px] text-inkSecondary">.PY + .BLEND</span>
+          </li>
+          <li class="flex items-center justify-between text-[13px]">
+            <span class="font-medium text-inkPrimary">words.json Word-Level Audio Sync Engine</span>
+            <span class="type-mono text-[10px] text-inkSecondary">-14 LUFS</span>
+          </li>
+          <li class="flex items-center justify-between text-[13px]">
+            <span class="font-medium text-inkPrimary">verify_benchmark.py Visual &amp; Timing QA Suite</span>
+            <span class="type-mono text-[10px] text-inkSecondary">AUTOMATED</span>
+          </li>
+        </ul>
+
+        <!-- License Tier Selector -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <button
+            type="button"
+            data-tier="solo"
+            class="tier-btn text-left p-3.5 rounded-sm border border-inkPrimary bg-concrete cursor-pointer"
+          >
+            <div class="type-mono text-[10px] text-inkSecondary">SOLO OPERATOR</div>
+            <div class="type-display font-semibold text-[22px] text-inkPrimary mt-1">$49</div>
+          </button>
+          <button
+            type="button"
+            data-tier="studio"
+            class="tier-btn text-left p-3.5 rounded-sm border border-hairlineLight bg-paper hover:border-inkPrimary cursor-pointer"
+          >
+            <div class="type-mono text-[10px] text-inkSecondary">STUDIO TEAM (5 SEATS)</div>
+            <div class="type-display font-semibold text-[22px] text-inkPrimary mt-1">$149</div>
+          </button>
+        </div>
+
+        <form id="checkout-form" class="space-y-4">
+          <div>
+            <label for="buyer-email" class="block type-mono text-[10px] text-inkSecondary mb-1.5">
+              DELIVERY EMAIL FOR REPO &amp; LICENSE KEY
+            </label>
+            <input
+              id="buyer-email"
+              type="email"
+              required
+              placeholder="operator@studio.com"
+              class="w-full px-3.5 py-2.5 bg-paper border border-hairlineLight focus:border-inkPrimary focus:outline-none rounded-sm font-mono text-[13px] text-inkPrimary"
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="modal-submit-btn"
+            class="w-full accent-bg type-mono text-[12px] font-medium py-3.5 rounded-sm cursor-pointer hover:opacity-90"
+          >
+            ISSUE LICENSE KEY — $49
+          </button>
+        </form>
+      </div>
+
+      <!-- Modal Content: Confirmation State -->
+      <div id="modal-success-view" class="hidden p-6 sm:p-8">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-concrete border border-hairlineLight rounded-sm mb-4">
+          <span class="w-2 h-2 rounded-full accent-dot"></span>
+          <span class="type-mono text-[10px] text-inkPrimary">LICENSE ISSUED // READY TO DEPLOY</span>
+        </div>
+
+        <h3 class="type-display font-semibold text-[28px] text-inkPrimary mb-2">
+          Your pipeline key is live.
+        </h3>
+        <p class="text-[14px] text-inkSecondary mb-6">
+          Copy your deterministic license token below. Full repository access and setup manifest have been queued for <span id="confirmed-email" class="text-inkPrimary font-medium"></span>.
+        </p>
+
+        <div class="bg-graphite text-paper p-4 rounded-sm flex items-center justify-between gap-3 mb-6">
+          <code id="generated-license-key" class="font-mono text-[13px] tracking-wider">RIG01-VEC-8492-LUFS</code>
+          <button
+            type="button"
+            id="copy-key-btn"
+            class="type-mono text-[10px] px-3 py-1.5 bg-slateDark border border-hairlineDark text-paper hover:border-paper rounded-sm cursor-pointer"
+          >
+            COPY KEY
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="done-modal-btn"
+          class="w-full bg-inkPrimary text-paper type-mono text-[11px] py-3 rounded-sm cursor-pointer hover:opacity-90"
+        >
+          RETURN TO RIGLINE // 01
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INTERACTIVE SYSTEMS ARCHITECTURE (JAVASCRIPT)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. VARIANT DATA & DYNAMIC THEME SWITCHER
+         ---------------------------------------------------------------------- */
+      const VARIANTS = {
+        vector: {
+          code: '01 / VECTOR',
+          accent: '#FF4D00',
+          accentInk: '#FFFFFF',
+          assetLabel: 'ASSET A2 // 85MM F/8 STUDIO LOCK',
+          title: '2D Puppet & Motion Rigging',
+          desc: 'Deterministic vector rigging that binds script phonemes directly to 60fps SVG bone transforms. Zero manual keyframes, zero timeline drift across multi-minute exports.',
+          specs: [
+            ['ENGINE', '2D PUPPET & MOTION RIGGING'],
+            ['FRAME PASS', '60FPS SVG / VECTOR PASS'],
+            ['TOLERANCE', 'ZERO KEYFRAME DRIFT'],
+          ],
+        },
+        cel3d: {
+          code: '02 / CEL-3D',
+          accent: '#2952FF',
+          accentInk: '#FFFFFF',
+          assetLabel: 'ASSET A3 // 85MM F/8 STUDIO LOCK',
+          title: 'Automated 3D Cel-Shaded Render',
+          desc: 'Headless Blender FK framing probes lock camera angles and single-source cel lighting before batch rendering. Every shot adheres to the exact studio bible.',
+          specs: [
+            ['FRAMING', 'AUTOMATED BLENDER FK PROBES'],
+            ['LIGHTING', 'SINGLE-SOURCE CEL LIGHTING'],
+            ['EXECUTION', 'BATCH HEADLESS RENDER'],
+          ],
+        },
+        mix14: {
+          code: '03 / MIX-14',
+          accent: '#C8F000',
+          accentInk: '#111214',
+          assetLabel: 'ASSET A4 // 85MM F/8 STUDIO LOCK',
+          title: 'Voiceover Sync & -14 LUFS Master',
+          desc: 'Generates word-level timing cues (words.json) from Puck and Kokoro TTS pipelines, then masters every export through a broadcast -14.0 LUFS true-peak limiter.',
+          specs: [
+            ['TIMING SYNC', 'WORD-LEVEL (WORDS.JSON)'],
+            ['VOICE ENGINE', 'PUCK & KOKORO TTS PIPELINE'],
+            ['MASTERING', 'BROADCAST -14.0 LUFS LIMITER'],
+          ],
+        },
+      };
+
+      const root = document.documentElement;
+      const tabButtons = document.querySelectorAll('[data-variant-tab]');
+      const stageItems = {
+        vector: document.getElementById('stage-vector'),
+        cel3d: document.getElementById('stage-cel3d'),
+        mix14: document.getElementById('stage-mix14'),
+      };
+
+      const specCode = document.getElementById('spec-code');
+      const specHex = document.getElementById('spec-hex');
+      const specTitle = document.getElementById('spec-title');
+      const specDesc = document.getElementById('spec-desc');
+      const specList = document.getElementById('spec-list');
+      const stageLabel = document.getElementById('stage-label');
+
+      function setVariant(key) {
+        const data = VARIANTS[key];
+        if (!data) return;
+
+        // Update global CSS variables
+        root.style.setProperty('--accent', data.accent);
+        root.style.setProperty('--accent-ink', data.accentInk);
+
+        // Update segmented tabs
+        tabButtons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-variant-tab') === key;
+          btn.setAttribute('aria-selected', String(isActive));
+          if (isActive) {
+            btn.classList.add('accent-bg');
+            btn.classList.remove('text-inkSecondary', 'hover:text-inkPrimary');
+          } else {
+            btn.classList.remove('accent-bg');
+            btn.classList.add('text-inkSecondary', 'hover:text-inkPrimary');
+          }
+        });
+
+        // Crossfade hardware stage (zero layout shift)
+        Object.keys(stageItems).forEach((k) => {
+          const el = stageItems[k];
+          if (k === key) {
+            el.classList.remove('is-hidden');
+            el.classList.add('is-visible');
+          } else {
+            el.classList.remove('is-visible');
+            el.classList.add('is-hidden');
+          }
+        });
+
+        // Update spec panel
+        specCode.textContent = data.code;
+        specHex.textContent = `ACCENT ${data.accent}`;
+        specTitle.textContent = data.title;
+        specDesc.textContent = data.desc;
+        stageLabel.textContent = data.assetLabel;
+
+        specList.innerHTML = data.specs
+          .map(
+            ([label, value], idx) => `
+            <div class="flex items-center justify-between py-2 ${idx < 2 ? 'border-b border-hairlineLight/70' : ''}">
+              <span class="type-mono text-[11px] text-inkSecondary">${label}</span>
+              <span class="type-mono text-[11px] text-inkPrimary">${value}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setVariant(btn.getAttribute('data-variant-tab'));
+        });
+      });
+
+      // Clicking any docked module on the Hero Rack jumps to Section 2 & activates it
+      document.querySelectorAll('[data-jump-variant]').forEach((node) => {
+        node.addEventListener('click', () => {
+          const targetVariant = node.getAttribute('data-jump-variant');
+          setVariant(targetVariant);
+          document.getElementById('modules').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         2. STUDIO QA TOOL: DROP PNG CUTOUT + HALO CHECK BACKDROP TOGGLE
+         ---------------------------------------------------------------------- */
+      const pngInput = document.getElementById('png-upload-input');
+      const customImg = document.getElementById('custom-cutout-img');
+      const resetCutoutBtn = document.getElementById('reset-cutout-btn');
+      const stageBg = document.getElementById('variant-stage-bg');
+
+      pngInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          customImg.src = ev.target.result;
+          customImg.classList.remove('hidden');
+          resetCutoutBtn.classList.remove('hidden');
+          Object.values(stageItems).forEach((el) => (el.style.visibility = 'hidden'));
+          stageLabel.textContent = `CUSTOM CUTOUT // ${file.name.toUpperCase()}`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      resetCutoutBtn.addEventListener('click', () => {
+        customImg.src = '';
+        customImg.classList.add('hidden');
+        resetCutoutBtn.classList.add('hidden');
+        pngInput.value = '';
+        Object.values(stageItems).forEach((el) => (el.style.visibility = 'visible'));
+        const activeTab = document.querySelector('[data-variant-tab][aria-selected="true"]');
+        if (activeTab) setVariant(activeTab.getAttribute('data-variant-tab'));
+      });
+
+      const HALO_BG_MAP = {
+        light: '#E7E5DF',
+        dark: '#111214',
+        orange: '#FF4D00',
+      };
+
+      document.querySelectorAll('[data-halo-bg]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-halo-bg');
+          stageBg.style.backgroundColor = HALO_BG_MAP[mode] || '#E7E5DF';
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. HERO SCROLL BEAT (0% -> 15%: scale 1.0 -> 1.04, translateY 0 -> -24px)
+         ---------------------------------------------------------------------- */
+      const heroRack = document.getElementById('hero-rack-wrapper');
+      let ticking = false;
+
+      function updateHeroScroll() {
+        const maxScroll = window.innerHeight * 0.65;
+        const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        const scale = 1 + progress * 0.04;
+        const translateY = progress * -24;
+        heroRack.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        ticking = false;
+      }
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            window.requestAnimationFrame(updateHeroScroll);
+            ticking = true;
+          }
+        },
+        { passive: true }
+      );
+
+      /* ----------------------------------------------------------------------
+         4. BENTO LIVE TERMINAL READOUT & SEGMENTED VU METER
+         ---------------------------------------------------------------------- */
+      const pipelineLogs = [
+        'words.json → framing_probe → render_pass → verify_benchmark.py → OK',
+        'kokoro_tts.py → align_phonemes(24fps) → rig_vector.svg → OK',
+        'blender_fk_probe.py → cel_light_lock(5500K) → render_batch → OK',
+        'ffmpeg_lufs_master.py → target(-14.0 LUFS, 0.0 dBTP) → EXPORTED',
+      ];
+      const pipelineLogEl = document.getElementById('pipeline-log');
+      let logIndex = 0;
+
+      setInterval(() => {
+        logIndex = (logIndex + 1) % pipelineLogs.length;
+        pipelineLogEl.textContent = pipelineLogs[logIndex];
+      }, 2800);
+
+      // 16-segment VU Meter
+      const vuContainer = document.getElementById('vu-meter');
+      const vuBars = [];
+      for (let i = 0; i < 16; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'h-full rounded-[1px] transition-opacity duration-150';
+        bar.style.backgroundColor = 'var(--accent)';
+        bar.style.opacity = i < 11 ? '1' : '0.18';
+        vuContainer.appendChild(bar);
+        vuBars.push(bar);
+      }
+
+      setInterval(() => {
+        const level = 9 + Math.floor(Math.random() * 5); // Hover cleanly around -14 LUFS
+        vuBars.forEach((bar, idx) => {
+          bar.style.opacity = idx < level ? '1' : '0.16';
+        });
+      }, 220);
+
+      /* ----------------------------------------------------------------------
+         5. INTERACTIVE BEFORE/AFTER TIMING STRIP (SCRIPT -> WORDS.JSON)
+         ---------------------------------------------------------------------- */
+      const SCRIPT_CUES = [
+        { word: 'Every', start: 0.00, end: 0.28, frame: 0, cam: 'CAM_ISO_34', rig: 'IDLE_NEUTRAL' },
+        { word: 'frame', start: 0.28, end: 0.62, frame: 7, cam: 'CAM_ISO_34', rig: 'HAND_POINT_L' },
+        { word: 'locks', start: 0.62, end: 0.94, frame: 15, cam: 'CAM_MACRO_DIAL', rig: 'SNAP_DETENT' },
+        { word: 'to', start: 0.94, end: 1.08, frame: 23, cam: 'CAM_MACRO_DIAL', rig: 'SNAP_DETENT' },
+        { word: 'the', start: 1.08, end: 1.22, frame: 26, cam: 'CAM_MACRO_DIAL', rig: 'SNAP_DETENT' },
+        { word: 'exact', start: 1.22, end: 1.64, frame: 29, cam: 'CAM_TOP_90', rig: 'EMPHASIS_NOD' },
+        { word: 'millisecond', start: 1.64, end: 2.38, frame: 39, cam: 'CAM_TOP_90', rig: 'EMPHASIS_NOD' },
+        { word: 'before', start: 2.38, end: 2.74, frame: 57, cam: 'CAM_OLED_CU', rig: 'WAVEFORM_SYNC' },
+        { word: 'render.', start: 2.74, end: 3.20, frame: 66, cam: 'CAM_OLED_CU', rig: 'LOCK_EXPORT' },
+      ];
+
+      const tokensContainer = document.getElementById('script-tokens');
+      const jsonOutput = document.getElementById('json-cue-output');
+      const frameBadge = document.getElementById('cue-frame-badge');
+      const camLabel = document.getElementById('cue-camera-label');
+
+      function renderCue(index) {
+        const cue = SCRIPT_CUES[index];
+        frameBadge.textContent = `FRAME ${String(cue.frame).padStart(4, '0')}`;
+        camLabel.textContent = `CAMERA: ${cue.cam}`;
+        jsonOutput.textContent = JSON.stringify(
+          {
+            token: cue.word,
+            start_sec: cue.start,
+            end_sec: cue.end,
+            frame_24fps: cue.frame,
+            camera_cue: cue.cam,
+            rig_state: cue.rig,
+          },
+          null,
+          2
+        );
+
+        tokensContainer.querySelectorAll('button').forEach((btn, idx) => {
+          if (idx === index) {
+            btn.classList.add('accent-bg');
+            btn.classList.remove('hover:bg-concrete');
+          } else {
+            btn.classList.remove('accent-bg');
+            btn.classList.add('hover:bg-concrete');
+          }
+        });
+      }
+
+      SCRIPT_CUES.forEach((cue, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cue.word;
+        btn.className = 'inline-block px-1.5 py-0.5 mr-1.5 mb-1.5 rounded-sm transition-colors cursor-pointer';
+        btn.addEventListener('mouseenter', () => renderCue(idx));
+        btn.addEventListener('click', () => renderCue(idx));
+        tokensContainer.appendChild(btn);
+      });
+
+      renderCue(2); // Default highlight on "locks"
+
+      /* ----------------------------------------------------------------------
+         6. MACRO PROOF SCROLL SETTLE (IntersectionObserver: 1.06 -> 1.0)
+         ---------------------------------------------------------------------- */
+      const macroPlates = document.querySelectorAll('.macro-plate');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+        macroPlates.forEach((plate) => observer.observe(plate));
+      } else {
+        macroPlates.forEach((plate) => plate.classList.add('in-view'));
+      }
+
+      /* ----------------------------------------------------------------------
+         7. INDUSTRIAL CHECKOUT MODAL
+         ---------------------------------------------------------------------- */
+      const modal = document.getElementById('checkout-modal');
+      const formView = document.getElementById('modal-form-view');
+      const successView = document.getElementById('modal-success-view');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const doneModalBtn = document.getElementById('done-modal-btn');
+      const checkoutForm = document.getElementById('checkout-form');
+      const submitBtn = document.getElementById('modal-submit-btn');
+      const confirmedEmail = document.getElementById('confirmed-email');
+      const licenseKeyEl = document.getElementById('generated-license-key');
+      const copyKeyBtn = document.getElementById('copy-key-btn');
+      const tierButtons = document.querySelectorAll('.tier-btn');
+
+      let selectedPrice = 49;
+
+      function openModal() {
+        formView.classList.remove('hidden');
+        successView.classList.add('hidden');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', openModal);
+      });
+
+      closeModalBtn.addEventListener('click', closeModal);
+      doneModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      tierButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = btn.getAttribute('data-tier');
+          selectedPrice = tier === 'studio' ? 149 : 49;
+          submitBtn.textContent = `ISSUE LICENSE KEY — $${selectedPrice}`;
+
+          tierButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('border-inkPrimary', active);
+            b.classList.toggle('bg-concrete', active);
+            b.classList.toggle('border-hairlineLight', !active);
+            b.classList.toggle('bg-paper', !active);
+          });
+        });
+      });
+
+      checkoutForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('buyer-email').value.trim();
+        if (!email) return;
+
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        licenseKeyEl.textContent = `RIG01-${selectedPrice === 149 ? 'STD' : 'SOLO'}-${rand}-LUFS`;
+        confirmedEmail.textContent = email;
+
+        formView.classList.add('hidden');
+        successView.classList.remove('hidden');
+      });
+
+      copyKeyBtn.addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = licenseKeyEl.textContent;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        copyKeyBtn.textContent = 'COPIED';
+        setTimeout(() => {
+          copyKeyBtn.textContent = 'COPY KEY';
+        }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>
